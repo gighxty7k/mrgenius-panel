@@ -1,26 +1,46 @@
 # MrGenius PANEL
-## نصب یا ارتقا
-`sudo bash install.sh` (کاربرهای قبلی حفظ می‌شوند)
 
+پنل مدیریت VPN با VLESS Reality، Trojan، VMess و Shadowsocks
 
-پورت‌های لازم: 443 (VLESS)، 8444 (Trojan)، 8080 (VMess)، 8388 (Shadowsocks)، 2096 (ساب)، و برای دامنه 80 و 8443.
+## پیش‌نیاز
+- سرور Ubuntu یا Debian با دسترسی root
+- پورت‌های باز: 443، 8444، 8080، 8388، 2096 (با دامنه: 80 و 8443)
 
-## ورود
-- با دامنه: `https://DOMAIN:8443`
-- بدون دامنه: `ssh -L 8000:127.0.0.1:8000 root@SERVER_IP` سپس `http://127.0.0.1:8000`
-  ساب روی HTTP رمزنگاری نمی‌شود؛ دامنه توصیه می‌شود.
-
-## سرور اضافه
-روی سرور اصلی `bash add_node.sh NODE_IP` و بعد افزودن در پنل.
-
-## ربات
-دستورها: `/list` ، `/add name gb days` (صفر = نامحدود) ، `/link name` ، `/del name`
-
-## خطاها
-`journalctl -u mrgenius -f`
-
-
-## نصب سریع
+## نصب
 ```bash
 apt-get update && apt-get install -y git && git clone https://github.com/gighxty7k/mrgenius-panel.git && bash mrgenius-panel/install.sh
+```
+رمز ادمین وسط نصب نمایش داده می‌شود؛ آن را ذخیره کنید.
+
+## ورود به پنل
+نام کاربری: `admin`
+
+- با دامنه: `https://DOMAIN:8443`
+- بدون دامنه: روی کامپیوتر خودتان اجرا کنید
+  ```bash
+  ssh -L 8000:127.0.0.1:8000 root@SERVER_IP
+  ```
+  سپس `http://127.0.0.1:8000` را باز کنید.
+
+## افزودن سرور دوم
+روی سرور اصلی:
+```bash
+bash mrgenius-panel/add_node.sh NODE_IP
+```
+سپس سرور را از بخش «سرورها» در پنل اضافه کنید.
+
+## ربات تلگرام
+- `/list` لیست کاربران
+- `/add name gb days` ساخت کاربر (صفر = نامحدود)
+- `/link name` لینک اشتراک
+- `/del name` حذف کاربر
+
+## به‌روزرسانی
+```bash
+cd mrgenius-panel && git pull && bash install.sh
+```
+
+## مشاهده خطاها
+```bash
+journalctl -u mrgenius -f
 ```
