@@ -2,9 +2,6 @@
 ## نصب یا ارتقا
 `sudo bash install.sh` (کاربرهای قبلی حفظ می‌شوند)
 
-apt-get update && apt-get install -y git && git clone https://github.com/gighxty7k/mrgenius-panel.git && bash mrgenius-panel/install.sh
-
-
 
 پورت‌های لازم: 443 (VLESS)، 8444 (Trojan)، 8080 (VMess)، 8388 (Shadowsocks)، 2096 (ساب)، و برای دامنه 80 و 8443.
 
@@ -21,3 +18,9 @@ apt-get update && apt-get install -y git && git clone https://github.com/gighxty
 
 ## خطاها
 `journalctl -u mrgenius -f`
+
+
+## نصب سریع
+```bash
+apt-get update && apt-get install -y git && git clone https://github.com/USERNAME/mrgenius-panel.git && bash mrgenius-panel/install.sh
+```
