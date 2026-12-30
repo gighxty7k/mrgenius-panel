@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MrGenius PANEL</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f8;--card:#fff;--ink:#17184a;--mute:#6a6e93;--main:#4338ca;--line:#d6daea;--bad:#be123c;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#10112b;--card:#1a1c40;--ink:#eceeff;--mute:#a2a6cf;--main:#8b83ff;--line:#2e3160;--bad:#fb7185;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Vazirmatn,Tahoma,sans-serif}
+main{max-width:860px;margin:auto;padding:24px 16px}
+h1{font-size:34px;font-weight:900;margin:0;direction:ltr;text-align:right}
+#sum{color:var(--mute);margin:0 0 20px}
+.add{display:flex;flex-wrap:wrap;gap:8px;padding:14px;background:var(--card);border-radius:14px}
+input,button{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:7px 12px;background:transparent}
+.add input{flex:1;min-width:130px}
+button{cursor:pointer}
+.add button{background:var(--main);border-color:var(--main);color:var(--card);font-weight:700}
+:focus-visible{outline:2px solid var(--main);outline-offset:2px}
+article{background:var(--card);border-radius:14px;padding:14px;margin-top:10px}
+.top{display:flex;justify-content:space-between;gap:8px}
+.meta{color:var(--mute);font-size:13px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--main)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.off{color:var(--bad)}
+header{background:#312e81;color:#fff;border-radius:18px;padding:18px 20px;margin-bottom:14px}
+header #sum{color:#c7d2fe;margin:0}
+nav{display:flex;gap:8px;margin-bottom:12px}nav button[aria-pressed=true]{border-color:var(--main);font-weight:700}
+#q{width:100%;margin-top:12px}dialog{border:0;border-radius:16px;background:#fff;color:#17184a;text-align:center}dialog img{display:block;width:min(70vw,300px)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><h1>MrGenius PANEL</h1><p id="sum">در حال بارگذاری…</p></header>
+<nav><button id="tu" aria-pressed="true">کاربران</button><button id="ts" aria-pressed="false">سرورها</button></nav>
+<section id="pu">
+<form class="add" id="f">
+<input name="name" placeholder="نام کاربر (انگلیسی)" aria-label="نام کاربر" required>
+<input name="gb" type="number" min="0" step="any" placeholder="حجم GB (خالی = نامحدود)" aria-label="حجم">
+<input name="days" type="number" min="0" placeholder="روز (خالی = نامحدود)" aria-label="روز">
+<button>ساخت کاربر</button></form>
+<input id="q" type="search" placeholder="جستجوی کاربر" aria-label="جستجو"><div id="list"></div></section>
+<section id="ps" hidden>
+<form class="add" id="nf"><input name="name" placeholder="نام سرور (انگلیسی)" aria-label="نام سرور" required>
+<input name="host" placeholder="IP یا دامنه" aria-label="آدرس سرور" required><button>افزودن سرور</button></form>
+<div id="nodes"></div></section>
+<dialog id="d"><img id="qr" alt="QR لینک ساب"><p>QR لینک اشتراک</p><form method="dialog"><button>بستن</button></form></dialog>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const names={active:'فعال',disabled:'خاموش',expired:'منقضی',limited:'حجم تمام شده'};
+const gb=b=>(b/1073741824).toFixed(2);
+async function api(url,body){
+  const r=await fetch(url,{method:body===undefined?'GET':'POST',headers:{'X-Panel':'1','Content-Type':'application/json'},body:body&&JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'درخواست انجام نشد ('+r.status+')');
+  return d;
+}
+function copy(text){
+  if(navigator.clipboard)navigator.clipboard.writeText(text);
+  else prompt('کپی کنید:',text);
+}
+let store={users:[],nodes:[]};
+function card(head,state,bad,body,actions){
+  const el=document.createElement('article');
+  el.innerHTML=`<div class="top"><b>${head}</b><span class="${bad?'off':''}">${state}</span></div>${body}<div class="acts"></div>`;
+  for(const [label,fn] of actions){const b=document.createElement('button');b.textContent=label;b.onclick=fn;el.querySelector('.acts').append(b)}
+  return el;
+}
+const send=url=>api(url,null).then(load).catch(e=>alert(e.message));
+function draw(){
+  const us=store.users,q=$('#q').value.toLowerCase();
+  $('#sum').textContent=`${us.length} کاربر، ${us.filter(u=>u.status==='active').length} فعال، مصرف کل ${gb(us.reduce((a,u)=>a+u.used,0))} گیگ`;
+  const found=us.filter(u=>u.name.toLowerCase().includes(q)).map(u=>{
+    const left=u.expires?Math.max(0,Math.ceil((u.expires-Date.now()/1000)/86400))+' روز مانده':'بدون انقضا';
+    const run=a=>send(`/api/users/${u.id}/${a}`);
+    return card(u.name,names[u.status],u.status!=='active',
+      `<div class="bar"><i style="width:${u.quota?Math.min(100,u.used/u.quota*100):0}%"></i></div><div class="meta">${gb(u.used)} از ${u.quota?gb(u.quota)+' گیگ':'نامحدود'}، ${left}</div>`,
+      [['QR',()=>{$('#qr').src=`/api/users/${u.id}/qr`;$('#d').showModal()}],['کپی لینک ساب',()=>copy(u.sub)],['کپی همه کانفیگ‌ها',()=>copy(u.links.join('\n'))],
+       [u.status==='disabled'?'روشن کردن':'خاموش کردن',()=>run('toggle')],['تمدید ۳۰ روز',()=>run('renew')],['صفر کردن مصرف',()=>run('reset')],
+       ['حذف',()=>confirm(`کاربر ${u.name} حذف شود؟`)&&run('delete')]]);
+  });
+  $('#list').replaceChildren(...found);
+  if(!found.length)$('#list').textContent=us.length?'کاربری با این نام نیست.':'اولین کاربرت را از فرم بالا بساز.';
+  $('#nodes').replaceChildren(...store.nodes.map(n=>card(n.name,n.up===true?'وصل':n.up===false?'قطع':'در حال بررسی',n.up===false,`<div class="meta">${n.host}</div>`,
+    [['حذف سرور',()=>confirm(`سرور ${n.name} حذف شود؟`)&&send(`/api/nodes/${n.id}/delete`)]])));
+  if(!store.nodes.length)$('#nodes').textContent='فقط سرور اصلی فعال است. اول add_node.sh را اجرا کن، بعد سرور را اینجا اضافه کن.';
+}
+async function load(){store=await api('/api/data');draw()}
+$('#q').oninput=draw;
+const tab=s=>{$('#pu').hidden=s;$('#ps').hidden=!s;$('#tu').setAttribute('aria-pressed',!s);$('#ts').setAttribute('aria-pressed',s)};
+$('#tu').onclick=()=>tab(false);$('#ts').onclick=()=>tab(true);
+$('#nf').onsubmit=async e=>{e.preventDefault();try{await api('/api/nodes',Object.fromEntries(new FormData(e.target)));e.target.reset();await load()}catch(x){alert(x.message)}};
+$('#f').onsubmit=async e=>{
+  e.preventDefault();
+  const d=Object.fromEntries(new FormData(e.target));
+  try{await api('/api/users',{name:d.name,gb:+d.gb,days:+d.days});e.target.reset();await load()}
+  catch(x){alert(x.message)}
+};
+load();setInterval(load,15000);
+</script>
+</body>
+</html>
