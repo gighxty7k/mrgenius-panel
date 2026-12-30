@@ -22,5 +22,5 @@
 
 ## نصب سریع
 ```bash
-apt-get update && apt-get install -y git && git clone https://github.com/USERNAME/mrgenius-panel.git && bash mrgenius-panel/install.sh
+apt-get update && apt-get install -y git && git clone https://github.com/gighxty7k/mrgenius-panel.git && bash mrgenius-panel/install.sh
 ```
